@@ -25,6 +25,8 @@ description: >
 | 新事实/知识更新 | 写入学习记录 | `log-correction.sh --type knowledge --title ... --fact ... --source ...` |
 | BAD 条目复发次数 ≥ 3 | 晋升为铁律 | 见 [promotion-rules.md](references/promotion-rules.md) |
 | 每周复盘 | 周扫描 | 读取 `references/bad-good-examples.md`，核查所有 BAD 条目 |
+| **多步任务完成后主动复盘** | 任务复盘（主动） | `log-review.sh --workspace ... --task ... --what-done ... --how-long ... --what-worked ... [--improvement ...] [--skills-used ...]` |
+| **同类改进点 ≥2 次警告** | 升级到 lesson-keeper | `log-correction.sh` 三步原子操作（log-review.sh 自动提示） |
 
 脚本路径：`~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correction.sh`
 
@@ -140,3 +142,82 @@ bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correctio
 - QC 子 Agent 输出时，检查结果中是否出现已知的 BAD 模式
 - 如果子 Agent 在多个会话中表现出相同的错误类型，建议在该 Agent 的配置文件中推动铁律晋升
 - 每月统计复发次数 ≥ 3 的 Agent，批量推动铁律晋升
+
+---
+
+## 任务复盘（Task Reviewer）
+
+> **为什么需要这个模块**：lesson-keeper 捕捉「被纠正」的被动失误；任务复盘捕捉「任务完成后自己发现」的主动改进点。两个机制互补，共同构成完整的闭环学习系统。
+
+### 触发时机
+
+- **多步任务完成后**：任何包含 2+ 步骤的任务（派发子 Agent / 执行脚本 / 写报告等）完成后，自动触发
+- **被问「怎么做的」**：Eason 或团队问「这个你是怎么做的」「花了多少时间」时触发
+- **流水线末尾**：作为任务完成 Reviewer Checklist 的最后一步嵌入
+
+### 与 lesson-keeper 的关系
+
+```
+任务复盘（主动）
+    ↓ 发现改进点
+task-reviews.md（全量日志）
+    ↓ 同类问题 ≥2 次
+⚠️ 自动警告：建议升级
+    ↓ 手动触发
+lesson-keeper 三步原子操作
+    ↓ 写入三处
+mistake-log.md + CONTEXT.md + bad-good-examples.md
+    ↓ 复发次数 ≥ 3
+AGENTS.md 铁律
+```
+
+**关键区别**：
+- 任务复盘：轻量、主动、自省，适合任务粒度的回顾
+- lesson-keeper：重量、被动、固化，适合反复出现的结构性错误
+
+**升级门槛**：同类改进点在 `task-reviews.md` 出现 **≥2 次** → 说明这不是偶发问题，必须用 lesson-keeper 固化为 BAD/GOOD 条目，防止反复出现。
+
+### 使用示例
+
+**有改进点的调用（会写入 CONTEXT.md 待办）**：
+
+```bash
+bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-review.sh \
+  --workspace ~/.openclaw/workspace \
+  --task "扩展 lesson-keeper-zh Skill，新增任务复盘模块" \
+  --what-done "新增 log-review.sh、memory/task-reviews.md，更新 SKILL.md 和 README.md" \
+  --how-long "约20分钟" \
+  --what-worked "先读源文件结构再设计，保持与 log-correction.sh 风格一致" \
+  --improvement "下次先确认 CONTEXT.md 中 📌 待办 区块的实际位置" \
+  --skills-used "lesson-keeper-zh"
+```
+
+**无改进点的调用（不写入 CONTEXT.md）**：
+
+```bash
+bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-review.sh \
+  --workspace ~/.openclaw/workspace \
+  --task "A股研报生成" \
+  --what-done "生成 5 支股票的量化研报，含 ATR/MA/RSI 指标" \
+  --how-long "约8分钟" \
+  --what-worked "直接调用，流水线全程无返工"
+```
+
+### 参数说明
+
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| `--workspace` | ✅ | workspace 根路径 |
+| `--task` | ✅ | 任务标题（简洁描述） |
+| `--what-done` | ✅ | 完成了什么，具体产出 |
+| `--how-long` | ✅ | 耗时估算 |
+| `--what-worked` | ✅ | 做得好的地方，鼓励正向强化 |
+| `--improvement` | ❌ 可选 | 可改进的地方，**有才填**；留空则不写 CONTEXT.md |
+| `--skills-used` | ❌ 可选 | 用到了哪些 Skill，逗号分隔 |
+
+### 写入位置
+
+| 文件 | 写入条件 | 内容 |
+|------|---------|------|
+| `{WORKSPACE}/memory/task-reviews.md` | 始终 | 完整复盘条目（追加） |
+| `{WORKSPACE}/CONTEXT.md` → `📌 待办` | 仅当有 `--improvement` | 待办行：`📋 [复盘待办] 任务 → 改进点` |

@@ -30,7 +30,7 @@
 
 不是通用版的移植，是为 OpenClaw 用户重新设计的版本。
 
-### 四种记录类型，一个脚本搞定
+### 四种记录类型 + 主动复盘，一套脚本搞定
 
 | 类型 | 触发场景 | 写入目标 |
 |------|---------|---------|
@@ -38,6 +38,7 @@
 | `feature-request` | 功能需求 | feature-requests.md + CONTEXT |
 | `error` | 命令执行失败 | memory/errors.md |
 | `knowledge` | 学到新事实 | memory/learnings.md |
+| **任务复盘** | 多步任务完成后主动复盘 | task-reviews.md（始终）+ CONTEXT.md 待办（有改进点时）|
 
 ### 附带 OpenClaw 专属触发测试工具
 
@@ -106,6 +107,21 @@ bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correctio
   --error "exit code 1: Connection timed out after 30s" \
   --context "script: fetch.py, URL: example.com"
 ```
+
+### 任务完成后主动复盘
+
+```bash
+bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-review.sh \
+  --workspace ~/.openclaw/workspace \
+  --task "生成 A 股周报" \
+  --what-done "生成 5 支股票研报，含 ATR/MA/RSI 指标，推送到研究院群" \
+  --how-long "约12分钟" \
+  --what-worked "Pathfinder 直接调用，流水线全程无返工" \
+  --improvement "下次先确认数据源连接状态，避免中途超时" \
+  --skills-used "lesson-keeper-zh"
+```
+
+同类改进点 ≥2 次时，脚本自动输出升级警告，提示升级到 `log-correction.sh` 三步原子操作。
 
 ---
 
