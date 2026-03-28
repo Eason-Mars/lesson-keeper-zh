@@ -1,5 +1,7 @@
 # lesson-keeper-zh
 
+![version](https://img.shields.io/badge/version-1.1.0-blue)
+
 > 让每一次纠正都永久生效——不再重蹈覆辙。
 
 专为 OpenClaw 中文用户打造的纠正持久化 Skill。被纠正一次，三处同时写入，跨会话永久生效。
@@ -181,3 +183,15 @@ eval set 格式（`evals.json`）：
 ## License
 
 MIT
+
+## 更新日志
+
+### v1.1.0 (2026-03-28)
+- 新增任务回顾模块，支持任务完成后的主动复盘
+- `log-review.sh` 原子写入 task-reviews.md + CONTEXT.md
+- 自动升级机制：同一改进点出现 ≥2 次 → 触发 lesson-keeper 三步原子操作
+
+### v1.0.0（初始版本）
+- 核心 lesson-keeper：三步原子写入（错误日志 + CONTEXT + 好坏示例库）
+- `log-correction.sh` 支持 4 种模式：correction / feature-request / error / knowledge
+- 晋升协议：同一错误出现 ≥3 次 → 自动升级为铁律

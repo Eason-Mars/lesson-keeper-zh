@@ -1,5 +1,6 @@
 ---
 name: lesson-keeper-zh
+version: 1.1.0
 description: >
   当你或你的 Agent 被纠正、犯错、或需要持久记录教训/功能需求/错误/知识更新时使用此 Skill。
   专为 OpenClaw 深度集成——不同于通用版，lesson-keeper-zh 强制执行三步原子写入，确保纠正跨会话生效，
