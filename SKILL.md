@@ -29,7 +29,7 @@ description: >
 | **多步任务完成后主动复盘** | 任务复盘（主动） | `log-review.sh --workspace ... --task ... --what-done ... --how-long ... --what-worked ... [--improvement ...] [--skills-used ...]` |
 | **同类改进点 ≥2 次警告** | 升级到 lesson-keeper | `log-correction.sh` 三步原子操作（log-review.sh 自动提示） |
 
-脚本路径：`~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correction.sh`
+脚本路径：`{SKILL_DIR}/scripts/log-correction.sh`
 
 ---
 
@@ -50,8 +50,8 @@ description: >
 调用脚本是执行三步操作的首选方式——更快、原子化、消除格式错误。
 
 ```bash
-bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correction.sh \
-  --workspace ~/.openclaw/workspace \
+bash {SKILL_DIR}/scripts/log-correction.sh \
+  --workspace {WORKSPACE} \
   --title "跳过路由步骤" \
   --scene "直接处理任务而不是路由给对应的 Agent" \
   --error "违反路由规则：X 类型任务应该给 Agent Y" \
@@ -65,9 +65,9 @@ bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correctio
 对于**功能需求**，使用 `--type feature-request` 变体——它会写入 `feature-requests.md` 并在 `CONTEXT.md` 留痕，确保需求跨会话存活：
 
 ```bash
-bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correction.sh \
+bash {SKILL_DIR}/scripts/log-correction.sh \
   --type feature-request \
-  --workspace ~/.openclaw/workspace \
+  --workspace {WORKSPACE} \
   --title "pipeline 完成后自动发送摘要" \
   --need "pipeline 完成后，自动发一条简短摘要给用户" \
   --scene "用户希望直接在当前频道看到结果，不用去找" \
@@ -118,7 +118,7 @@ bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-correctio
 | 功能需求 | `{WORKSPACE}/memory/feature-requests.md` |
 | 热记忆 | `{WORKSPACE}/CONTEXT.md` → 教训区 |
 
-**默认工作区**：`~/.openclaw/workspace`（通过 `--workspace` 指定你的项目根目录）。
+**默认工作区**：`{WORKSPACE}`（通过 `--workspace` 指定你的项目根目录）。
 
 **通用场景**：如果没有工作区配置，默认将 `{WORKSPACE}` 设为项目根目录下的 `.learnings/`。
 
@@ -183,8 +183,8 @@ AGENTS.md 铁律
 **有改进点的调用（会写入 CONTEXT.md 待办）**：
 
 ```bash
-bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-review.sh \
-  --workspace ~/.openclaw/workspace \
+bash {SKILL_DIR}/scripts/log-review.sh \
+  --workspace {WORKSPACE} \
   --task "扩展 lesson-keeper-zh Skill，新增任务复盘模块" \
   --what-done "新增 log-review.sh、memory/task-reviews.md，更新 SKILL.md 和 README.md" \
   --how-long "约20分钟" \
@@ -196,8 +196,8 @@ bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-review.sh
 **无改进点的调用（不写入 CONTEXT.md）**：
 
 ```bash
-bash ~/.openclaw/workspace/.agents/skills/lesson-keeper-zh/scripts/log-review.sh \
-  --workspace ~/.openclaw/workspace \
+bash {SKILL_DIR}/scripts/log-review.sh \
+  --workspace {WORKSPACE} \
   --task "A股研报生成" \
   --what-done "生成 5 支股票的量化研报，含 ATR/MA/RSI 指标" \
   --how-long "约8分钟" \
