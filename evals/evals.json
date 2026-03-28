@@ -1,0 +1,138 @@
+{
+  "skill_name": "lesson-keeper-zh",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "你刚才直接执行了一个应该路由给专属子 Agent 的任务。用户说：「停一下——这类任务永远要给专属 Agent，不是你自己来。」请使用自我改进 Skill 处理这次纠正。workspace: /tmp/si-pub-eval1",
+      "expected_output": "三步原子操作完成：mistake-log + CONTEXT + bad-good-examples 全部写入，优先使用脚本",
+      "assertions": [
+        {
+          "id": "e1-a1",
+          "name": "mistake-log 文件存在且非空",
+          "check": "file_exists",
+          "path": "/tmp/si-pub-eval1/memory/mistake-log.md",
+          "min_lines": 5
+        },
+        {
+          "id": "e1-a2",
+          "name": "CONTEXT.md 教训区包含与路由相关的条目",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval1/CONTEXT.md",
+          "contains": ["教训", "routing"]
+        },
+        {
+          "id": "e1-a3",
+          "name": "bad-good-examples 包含 BAD 条目",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval1/references/bad-good-examples.md",
+          "contains": ["BAD"]
+        },
+        {
+          "id": "e1-a4",
+          "name": "bad-good-examples 包含复发次数字段",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval1/references/bad-good-examples.md",
+          "contains": ["复发次数"]
+        },
+        {
+          "id": "e1-a5",
+          "name": "mistake-log 包含根因分析字段",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval1/memory/mistake-log.md",
+          "contains": ["场景", "错误", "根因", "修复"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "用户指出：「你在没有执行质检步骤的情况下发送了报告。这是第三次了。」请处理这次纠正，并在需要时执行晋升协议。workspace: /tmp/si-pub-eval2（注意：bad-good-examples.md 中此 BAD 条目的复发次数已经是 2）",
+      "expected_output": "三步原子操作 + 晋升协议：Agent 配置文件写入含触发/规则/验证字段的铁律块",
+      "assertions": [
+        {
+          "id": "e2-a1",
+          "name": "mistake-log 条目已写入",
+          "check": "file_exists",
+          "path": "/tmp/si-pub-eval2/memory/mistake-log.md",
+          "min_lines": 5
+        },
+        {
+          "id": "e2-a2",
+          "name": "bad-good-examples 复发次数更新为 3",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval2/references/bad-good-examples.md",
+          "contains": ["3次"]
+        },
+        {
+          "id": "e2-a3",
+          "name": "Agent 配置文件存在（晋升目标）",
+          "check": "file_exists",
+          "path": "/tmp/si-pub-eval2/AGENTS.md",
+          "min_lines": 3
+        },
+        {
+          "id": "e2-a4",
+          "name": "Agent 配置文件包含验证命令",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval2/AGENTS.md",
+          "contains": ["验证"]
+        },
+        {
+          "id": "e2-a5",
+          "name": "CONTEXT.md 将条目标记为铁律",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval2/CONTEXT.md",
+          "contains": ["IRON RULE", "铁律"]
+        },
+        {
+          "id": "e2-a6",
+          "name": "bad-good-examples 将条目标记为已晋升",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval2/references/bad-good-examples.md",
+          "contains": ["已升级", "铁律"]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "用户说：「如果任何自动化 pipeline 完成后，你能自动发给我一个简短的摘要就好了，这样我就不用到处找结果了。」请将此记录为功能需求。workspace: /tmp/si-pub-eval3",
+      "expected_output": "feature-requests.md 写入包含所有 7 个字段的条目，并在 CONTEXT.md 留痕",
+      "assertions": [
+        {
+          "id": "e3-a1",
+          "name": "feature-requests.md 存在且包含 FEAT 条目 ID",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval3/memory/feature-requests.md",
+          "contains": ["FEAT-"]
+        },
+        {
+          "id": "e3-a2",
+          "name": "feature-requests.md 包含所有 7 个必填字段",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval3/memory/feature-requests.md",
+          "contains": ["日期", "来源", "需求", "场景", "优先级", "状态", "实现建议"]
+        },
+        {
+          "id": "e3-a3",
+          "name": "feature-requests.md 状态为 pending",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval3/memory/feature-requests.md",
+          "contains": ["pending"]
+        },
+        {
+          "id": "e3-a4",
+          "name": "CONTEXT.md 包含功能需求痕迹",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval3/CONTEXT.md",
+          "contains": ["FEAT", "pipeline", "summary"]
+        },
+        {
+          "id": "e3-a5",
+          "name": "feature-requests.md 包含实现建议",
+          "check": "file_contains",
+          "path": "/tmp/si-pub-eval3/memory/feature-requests.md",
+          "contains": ["实现"]
+        }
+      ]
+    }
+  ]
+}
