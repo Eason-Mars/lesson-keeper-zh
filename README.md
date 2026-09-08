@@ -1,6 +1,6 @@
 # lesson-keeper-zh
 
-![version](https://img.shields.io/badge/version-1.1.0-blue)
+![version](https://img.shields.io/badge/version-2.0.0-blue)
 
 > 让每一次纠正都永久生效——不再重蹈覆辙。
 
@@ -185,6 +185,10 @@ eval set 格式（`evals.json`）：
 MIT
 
 ## 更新日志
+
+### v2.0.0 (2026-04-05)
+- 新增主动反思机制：主动发现改进机会，通过`memory/improvement-proposals.md` / `memory/completed-improvements.md`提交给用户确认
+- 核心铁律：提案 ≠ 执行，永远等待显式批准后才能动手
 
 ### v1.1.0 (2026-03-28)
 - 新增任务回顾模块，支持任务完成后的主动复盘
